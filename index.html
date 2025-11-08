@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Swipe</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+        .card {
+            position: absolute;
+            transition: all 1s ease-out;
+        }
+
+        .card.swiped-right {
+            transform: translateX(150vw) rotate(30deg);
+
+        }
+
+        .card.swiped-left {
+            transform: translateX(-150vw) rotate(-30deg);
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 h-screen flex flex-col items-center justify-center overflow-hidden relative">
+
+    <div class="relative w-[90vw] max-w-md h-[60vh]" id="card-container">
+        <div class="card bg-red-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 7;" draggable="true">
+            Card 1
+        </div>
+        <div class="card bg-green-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 6; transform: translateY(-10px) scale(0.95);" draggable="true">
+            Card 2
+        </div>
+        <div class="card bg-blue-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 5; transform: translateY(-20px) scale(0.90);" draggable="true">
+            Card 3
+        </div>
+        <div class="card bg-gray-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 4; transform: translateY(-30px) scale(0.85);" draggable="true">
+            Card 4
+        </div>
+        <div class="card bg-black w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 3; transform: translateY(-40px) scale(0.80);" draggable="true">
+            Card 5
+        </div>
+        <div class="card bg-purple-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-white text-4xl font-bold"
+            style="z-index: 2; transform: translateY(-50px) scale(0.75);" draggable="true">
+            Card 6
+        </div>
+        <div class="card bg-yellow-500 w-full h-full rounded-2xl shadow-2xl flex items-center justify-center text-black text-4xl font-bold"
+            style="z-index: 1; transform: translateY(-60px) scale(0.70);" draggable="true">
+            Card 7
+        </div>
+    </div>
+
+    <div class="flex gap-6 mt-8 z-10">
+        <button onclick="dislike()"
+            class="bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-all hover:scale-110 flex items-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Dislike
+        </button>
+        <button onclick="like()"
+            class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-all hover:scale-110 flex items-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Like
+        </button>
+    </div>
+
+    <script>
+        let cards = document.querySelectorAll('.card')
+        let index = 0
+        let container = document.getElementById('card-container')
+        let right = document.getElementById('right')
+        let left = document.getElementById('left')
+        let currentX = 0
+        function like() {
+            if (index <= cards.length - 1) {
+                cards[index].classList.add('rotate-[80deg]', 'translate-x-[200vh]')
+                index++
+            }
+            else {
+                container.innerHTML = `<div class="text-black font-bold text-2xl text-center mt-32">
+                    No cards left
+                </div>`
+            }
+
+        }
+        function dislike() {
+            if (index <= cards.length - 1) {
+                cards[index].classList.add('rotate-[-80deg]', 'translate-x-[-200vh]')
+                index++
+            }
+            else {
+                container.innerHTML = `<div class="text-black font-bold text-2xl text-center mt-32">
+                    No cards left
+                </div>`
+            }
+        }
+
+
+
+
+        cards.forEach(card => {
+            let startX = 0;
+            let currentX = 0;
+
+            card.addEventListener('dragstart', e => {
+                startX = e.clientX;
+                card.style.transition = "none";
+            });
+
+            card.addEventListener('drag', e => {
+                if (e.clientX === 0) return;
+                currentX = e.clientX - startX;
+                const rotate = currentX / 20;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+            });
+
+            card.addEventListener('dragend', e => {
+                card.style.transition = "transform 0.4s ease, opacity 0.3s ease";
+
+                if (currentX > 150) {
+                    card.style.transform = "translateX(150vw) rotate(30deg)";
+                    setTimeout(() => removeCard(card), 400);
+                }
+                else if (currentX < -150) {
+                    card.style.transform = "translateX(-150vw) rotate(-30deg)";
+                    setTimeout(() => removeCard(card), 400);
+                }
+                else {
+                    card.style.transform = "translateX(0) rotate(0)";
+                }
+            });
+        });
+
+        function removeCard(card) {
+            card.remove();
+            index++;
+            if (index >= cards.length) {
+                container.innerHTML = `
+                    <div class="text-black font-bold text-2xl text-center mt-32" >
+                        No cards left</div>
+              `;
+            }
+        }
+
+
+
+    </script>
+</body>
+
+</html>
